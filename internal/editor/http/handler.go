@@ -3,6 +3,7 @@ package http
 import (
 	"github.com/gofiber/fiber/v2"
 
+	"claude-pixel/internal/editor/port"
 	"claude-pixel/internal/editor/service"
 )
 
@@ -10,6 +11,7 @@ type Deps struct {
 	Behavior *service.Behavior
 	Tuning   *service.Tuning
 	Registry *service.Registry
+	Anim     *service.Anim
 }
 
 func Register(app *fiber.App, d Deps) {
@@ -66,4 +68,17 @@ func Register(app *fiber.App, d Deps) {
 	app.Get("/api/registry/conditions", func(c *fiber.Ctx) error {
 		return c.JSON(d.Registry.Conditions())
 	})
+
+	if d.Anim != nil {
+		app.Get("/api/anims/:kind", func(c *fiber.Ctx) error {
+			rows, err := d.Anim.List(c.Params("kind"))
+			if err != nil {
+				return fiber.NewError(500, err.Error())
+			}
+			if rows == nil {
+				rows = []port.AnimRow{}
+			}
+			return c.JSON(rows)
+		})
+	}
 }
