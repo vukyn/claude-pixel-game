@@ -13,12 +13,17 @@ import { Copy, Download, Maximize2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { SpritePane } from './SpritePane'
 
-type Tab = 'node' | 'state' | 'json'
+type Tab = 'node' | 'state' | 'json' | 'sprite'
 
 export function Inspector() {
   const [tab, setTab] = useState<Tab>('node')
   const selectedNodePath = useEditorStore(s => s.selectedNodePath)
+  const currentKind = useEditorStore(s => s.currentKind)
+  const behavior = useEditorStore(s => s.behavior)
+  const selectedStateId = useEditorStore(s => s.selectedStateId)
+  const selectedAnim = behavior?.states.find(s => s.id === selectedStateId)?.anim ?? null
 
   return (
     <aside className="w-72 border-l border-border bg-card flex flex-col">
@@ -27,6 +32,7 @@ export function Inspector() {
           <TabsTrigger value="node" className="rounded-none">Node</TabsTrigger>
           <TabsTrigger value="state" className="rounded-none">State</TabsTrigger>
           <TabsTrigger value="json" className="rounded-none">JSON</TabsTrigger>
+          <TabsTrigger value="sprite" className="rounded-none">Sprite</TabsTrigger>
         </TabsList>
         <TabsContent value="node" className="flex-1 overflow-y-auto p-3">
           <NodeInspector path={selectedNodePath} />
@@ -36,6 +42,9 @@ export function Inspector() {
         </TabsContent>
         <TabsContent value="json" className="flex-1 overflow-y-auto p-3">
           <JsonInspector />
+        </TabsContent>
+        <TabsContent value="sprite" className="flex-1 min-h-0 p-0">
+          <SpritePane kind={currentKind} selectedAnim={selectedAnim} />
         </TabsContent>
       </Tabs>
     </aside>
