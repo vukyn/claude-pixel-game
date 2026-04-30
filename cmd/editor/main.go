@@ -8,6 +8,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/joho/godotenv"
 
+	"claude-pixel/internal/anim"
 	"claude-pixel/internal/config"
 	"claude-pixel/internal/editor/adapter"
 	editorhttp "claude-pixel/internal/editor/http"
@@ -38,13 +39,16 @@ func main() {
 	defer db.Close()
 
 	tuningRepo := storage.NewRepository[player.TuningParam](db, player.TuningMapper{})
+	animRepo := storage.NewRepository[anim.AnimationSpec](db, anim.SpecMapper{})
 
 	app := fiber.New(fiber.Config{DisableStartupMessage: true})
 	editorhttp.DefaultMiddleware(app)
+	app.Static("/assets", "./assets", fiber.Static{Browse: false})
 	editorhttp.Register(app, editorhttp.Deps{
 		Behavior: service.NewBehavior(adapter.NewFSBehavior(behaviorsDir)),
 		Tuning:   service.NewTuning(adapter.NewSQLiteTuning(tuningRepo)),
 		Registry: service.NewRegistry(adapter.NewRuntimeRegistry()),
+		Anim:     service.NewAnim(adapter.NewSQLiteAnim(animRepo)),
 	})
 
 	addr := ":" + port
