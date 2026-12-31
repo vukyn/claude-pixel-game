@@ -35,3 +35,22 @@ type RegistryStore interface {
 	Actions() []behavior.ActionMeta
 	Conditions() []behavior.ActionMeta
 }
+
+// AnimStore lists animation specs filtered by an owner-kind prefix.
+type AnimStore interface {
+	ListByKind(kind string) ([]AnimRow, error)
+}
+
+type AnimRow struct {
+	ID         string `json:"id"`
+	Path       string `json:"path"`
+	FrameW     int    `json:"frame_w"`
+	FrameH     int    `json:"frame_h"`
+	FrameCount int    `json:"frame_count"`
+	DurationMs int    `json:"duration_ms"`
+	Loop       bool   `json:"loop"`
+	GridCols   int    `json:"grid_cols"`
+	GridRows   int    `json:"grid_rows"`
+	PickRow    int    `json:"pick_row"`
+	PickCol    int    `json:"pick_col"`
+}
